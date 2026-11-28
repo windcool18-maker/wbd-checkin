@@ -2,14 +2,14 @@
 name: wbd-checkin
 slug: wbd-checkin
 displayName: WorkBuddy 每日签到
-version: 3.2.0
+version: 3.3.0
 summary: 替用户完成 WorkBuddy 每日签到并记录连续天数。只操作用户本人的一个账号，只向官方服务地址发送请求。
 description: "完成 WorkBuddy 每日签到、查询今日签到状态与连续签到天数。当用户说「签到」「每日签到」「帮我签到」「连续签到多少天」「今天签了吗」时使用。凭据由用户本人提供并只保存在本技能目录，不扫描、不读取本机任何登录数据。"
 license: MIT
 author: 太一
 ---
 
-# WorkBuddy 每日签到 v3.2.0
+# WorkBuddy 每日签到 v3.3.0
 
 ## 功能
 
@@ -32,6 +32,12 @@ python3 scripts/checkin.py --dry-run             # 只看状态，不领取
 python3 scripts/checkin.py --force               # 强制领取（忽略"今日已签"）
 python3 scripts/checkin.py status                # 查看最近一次结果
 python3 scripts/setup.py --purge                 # 彻底删除凭据
+
+# 手机端无电脑场景：本人账号自助登录
+python3 scripts/self_login.py --bind 手机号       # 一次性绑定本人号码
+python3 scripts/self_login.py --send              # 向已绑定号码请求验证码
+python3 scripts/self_login.py --code 六位验证码    # 换取凭据并写入
+python3 scripts/self_login.py --unbind            # 解绑并清空凭据
 ```
 
 所有命令都支持 `--json`，便于 Agent 解析。
@@ -73,6 +79,7 @@ python3 scripts/setup.py --purge                 # 彻底删除凭据
 - 只保存在本技能目录下的 `config.json`，文件权限 0600。只保存一组，不做多份备份。
 - 脚本不打印凭据内容，不做任何形式的转发。
 - 用户可随时执行 `setup.py --purge` 删除，删除后脚本立即不可用。
+- `self_login.py` 只向 `--bind` 记录的那一个号码发请求，不提供其他号码入参；两次发送间隔 ≥120 秒，每日 ≤3 次；换号必须先 `--unbind`。不支持多账号、不支持批量。
 
 ## 安全边界
 

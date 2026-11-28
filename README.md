@@ -18,6 +18,7 @@ An Agent Skill for WorkBuddy daily check-in: claim the daily reward, query statu
 | 自动续期 | 每次运行先延长一次凭据有效期，链条不断 |
 | 连续统计 | 当前连续、历史最长 |
 | 一键清除 | `--purge` 删除本地凭据 |
+| 手机自助登录 | `self_login.py` 绑定本人号码 → 收码 → 换凭据，无需电脑 |
 
 | Feature | Notes |
 |---|---|
@@ -81,15 +82,41 @@ python3 scripts/setup.py --purge
 
 ## 手机上用 / On mobile
 
-安卓和 iPhone 路径相同，**只需借一次电脑**：
+安卓和 iPhone 走同一条路，不需要电脑。首次取凭据用 `self_login.py`：
 
-1. 电脑浏览器登录 WorkBuddy 网页端，开发者工具 → 网络 → 任意请求的 `Authorization`，复制 `Bearer ` 后面那串
-2. 发给自己（微信文件传输助手 / 备忘录 / 邮件），不要发群聊
-3. 在手机端粘给助手，说「这是我的凭据，帮我录入」
+```bash
+# ① 一次性绑定你本人的手机号（之后脚本只认这一个号码，没有别的入口）
+python3 scripts/self_login.py --bind 13xxxxxxxxx
 
-之后每天在手机上直接说「签到」。
+# ② 请求验证码（60 次间隔 >=120s，每日上限 3 次）
+python3 scripts/self_login.py --send
 
-手机浏览器没有开发者工具，也无法在不代替用户登录的前提下取得凭据，所以这一步绕不过去。详见 `使用说明.md`。
+# ③ 回填验证码，换取凭据并写入 config.json
+python3 scripts/self_login.py --code 123456
+
+# 之后每天
+python3 scripts/checkin.py
+```
+
+也可以直接对助手说「帮我绑定手机号 13xxxx」「发验证码」「验证码是 123456」。
+
+换号或回收：`python3 scripts/self_login.py --unbind`（解绑并清空凭据）。
+
+### 为什么不用电脑也能行
+
+`self_login.py` 调的是平台自己的登录接口：验证码发到你的手机，必须由你回填才能换到凭据。凭据签发对象就是你本人的账号，没有第二条路径能拿到它。
+
+### 约束说明
+
+为了避免这个模块被拿去给不相干的号码触发登录短信，做了三道限制：
+
+| 限制 | 实现 |
+|---|---|
+| 无自由入参 | 脚本不提供 `--phone`，号码只能来自 `--bind` 绑定的那一个 |
+| 本地限频 | 两次发送间隔 ≥120 秒，每日 ≤3 次 |
+| 一对一 | 换号必须先 `--unbind`，不支持多号码、不支持批量 |
+
+> SkillHub 上架的包（v3.1.0）不含本模块，只保留「手动粘贴凭据」这一条路径；本仓库为完整版。
 
 ## 安全边界 / Security boundary
 
@@ -114,6 +141,7 @@ SKILL.md           技能定义（frontmatter + 指令）
 scripts/wbcfg.py   配置读写与请求封装
 scripts/checkin.py 签到主流程
 scripts/setup.py   凭据录入 / 检查 / 清除
+scripts/self_login.py 本人账号自助登录（绑定号码 + 验证码换凭据）
 ```
 
 ## License
