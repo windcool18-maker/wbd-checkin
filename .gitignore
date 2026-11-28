@@ -1,0 +1,16 @@
+# 本地凭据，绝对不要提交
+config.json
+config.json.*
+*.bak
+.secrets
+
+# 运行时产物
+scripts/last_checkin.json
+scripts/__pycache__/
+__pycache__/
+*.pyc
+data/
+
+# 系统文件
+.DS_Store
+Thumbs.db
