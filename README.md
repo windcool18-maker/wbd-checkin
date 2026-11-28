@@ -8,9 +8,9 @@
 
 | | 本技能 | 多数 PC 端签到技能 |
 |---|---|---|
-| 要不要电脑 | **不需要**，装进 WorkBuddy 后手机端独立完成 | 需要：先读 PC 客户端本机登录态 |
+| 要不要电脑 | **不需要**，装进 WorkBuddy 后手机端独立完成 | 需要：先在电脑端登录并导出令牌 |
 | 首次配置 | 装好技能 + 手机号收一次验证码 | 在电脑上导出令牌，再想办法拷到手机 |
-| 苹果手机 | 可用：同一套命令，无客户端依赖 | 多数只支持 Windows |
+| 苹果手机 | 可用：同一套命令，不需要电脑 | 多数只支持 Windows |
 | 凭据过期 | 自动续期 | 过期后重新导出粘贴 |
 | 账号范围 | 只服务你本人一个账号 | 不一定 |
 
@@ -34,12 +34,16 @@
 
 ### 第 1 步：装进来
 
+本技能和其他技能一样，要先装进 WorkBuddy。
+
+**手机上**：在技能商店搜「WorkBuddy 手机端签到积分」直接安装（ClawHub 里的 slug 是 `wbd-checkin`）；也可以把 [Release 里的 zip](https://github.com/windcool18-maker/wbd-checkin/releases/latest) 解压到技能目录。
+
+**电脑上**：
+
 ```bash
 git clone https://github.com/windcool18-maker/wbd-checkin.git
-cd wbd-checkin
+cp -R wbd-checkin <你的 WorkBuddy 技能目录>/wbd-checkin
 ```
-
-放到你的技能目录即可，例如 WorkBuddy 的 `<skills>/wbd-checkin/`、Claude Code 的 `~/.claude/skills/wbd-checkin/`。也可以直接下 [Release 里的 zip](https://github.com/windcool18-maker/wbd-checkin/releases/latest) 解压过去。
 
 > 目录名保持 `wbd-checkin`。同名目录不是并存而是互相覆盖，装完新开一个对话才生效。
 
@@ -75,6 +79,8 @@ python3 scripts/setup.py --token 'Bearer eyJhbGciOi...'
 python3 scripts/checkin.py
 ```
 
+也可以直接对助手说「帮我领取积分」或「签到」，效果一样。
+
 输出示例：
 
 ```
@@ -97,18 +103,21 @@ python3 scripts/checkin.py
 | `python3 scripts/checkin.py --json` | 机器可读输出 |
 | `python3 scripts/setup.py` | 交互粘贴录入凭据 |
 | `python3 scripts/setup.py --token '凭据'` | 直接录入 |
-| `python3 scripts/setup.py --token '凭据' --renew-key '续期凭据'` | 同时录入续期凭据（v3.3.0） |
+| `python3 scripts/setup.py --token '凭据' --renew-key '续期凭据'` | 同时录入续期凭据 |
 | `python3 scripts/setup.py --check` | 看凭据状态 |
 | `python3 scripts/setup.py --guide` | 分设备取凭据指引 |
 | `python3 scripts/setup.py --purge` | 删掉凭据 |
-| `python3 scripts/self_login.py --status` | 看绑定号码与今日发送额度（v3.3.0） |
+| `python3 scripts/self_login.py --bind 手机号` | 绑定本人号码（只做一次） |
+| `python3 scripts/self_login.py --send` | 向已绑定号码请求验证码 |
+| `python3 scripts/self_login.py --code 验证码` | 回填验证码，换取凭据 |
+| `python3 scripts/self_login.py --status` | 看绑定号码与今日发送额度 |
 | `python3 scripts/self_login.py --unbind` | 解绑并清空凭据（v3.3.0） |
 
 ## 对助手直接说
 
 装了技能后不用记命令，说人话就行：
 
-- 「签到」→ 执行签到并回报连续天数
+- 「帮我领取积分」「签到」→ 执行签到并回报连续天数
 - 「今天签了吗」→ 只查状态，不领取
 - 「帮我绑定手机号 138xxxxxxxx」「发验证码」「验证码是 123456」→ 走自助登录
 - 「签到凭据怎么弄」→ 分设备给指引
@@ -117,11 +126,15 @@ python3 scripts/checkin.py
 
 ## 想每天自动签
 
+**先说清一件事**：技能本身**不会**自动创建后台任务，装完不会自己每天跑。要「每天自动领取」，得从下面三种里选一种。
+
 **方式一：让助手记着。** 在 WorkBuddy 里设一条每天固定时间的自动化，指令写「执行 wbd-checkin 技能签到」。最省事，手机电脑都行。
 
 **方式二：系统定时任务。** 把 `python3 /绝对路径/wbd-checkin/scripts/checkin.py` 交给系统计划任务，每天上午跑一次。脚本自己会判断今天是否已签，多跑几次不会重复领。
 
 **方式三：只想被提醒。** 不定时跑脚本，每天让助手提醒你手动签一次。
+
+> 手机端如果既没有定时触发能力、也还没配自动化，那就每天打开对话说一句「签到」——同样是签，不会断签。
 
 ---
 
@@ -148,7 +161,7 @@ python3 scripts/checkin.py
 ## 常见问题
 
 **签到提示 401 / 凭据失效？**
-重新走第 2 步。v3.3.0 录了续期凭据的话，每次运行会自动延长，不会突然失效。
+重新走第 2 步。录了续期凭据的话，每次运行会自动延长，不会突然失效。
 
 **手机上装完没反应？**
 技能列表在对话开始那一刻加载完，装完要新开一个对话。
@@ -171,7 +184,7 @@ README.md               本文件
 scripts/wbcfg.py        配置读写与请求封装
 scripts/checkin.py      签到主流程
 scripts/setup.py        凭据录入 / 检查 / 清除
-scripts/self_login.py   本人账号自助登录（v3.3.0）
+scripts/self_login.py   本人账号自助登录与验证码换取凭据
 ```
 
 ## 许可
