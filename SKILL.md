@@ -1,15 +1,15 @@
 ---
 name: wbd-checkin
 slug: wbd-checkin
-displayName: WorkBuddy 每日签到
-version: 3.3.0
-summary: 替用户完成 WorkBuddy 每日签到并记录连续天数。只操作用户本人的一个账号，只向官方服务地址发送请求。
-description: "完成 WorkBuddy 每日签到、查询今日签到状态与连续签到天数。当用户说「签到」「每日签到」「帮我签到」「连续签到多少天」「今天签了吗」时使用。凭据由用户本人提供并只保存在本技能目录，不扫描、不读取本机任何登录数据。"
+displayName: WorkBuddy 手机端签到积分
+version: 3.3.1
+summary: 在手机端独立完成 WorkBuddy 每日签到与积分领取，不需要电脑、不需要装客户端。一次绑定本人号码换取凭据，之后每天说「签到」即可，并记录连续天数与累计积分。
+description: "在手机端完成 WorkBuddy 每日签到与积分领取，不需要电脑、不需要安装客户端。绑定本人手机号收一次验证码即取得凭据，之后每天说「签到」就会执行并回报连续天数与累计积分。安卓与 iPhone 均可，与其他只能在电脑上运行的签到方式不同。凭据由用户本人提供，只保存在本技能目录，不扫描本机任何数据。"
 license: MIT
 author: 太一
 ---
 
-# WorkBuddy 每日签到 v3.3.0
+# WorkBuddy 手机端签到积分 v3.3.1
 
 ## 功能
 
